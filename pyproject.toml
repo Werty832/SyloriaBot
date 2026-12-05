@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "syloria"
+version = "0.1.0"
+description = "Syloria — Telegram Business archive bot (foundation stage)"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Proprietary" }
+dependencies = [
+    "aiogram==3.34.0",
+    "alembic==1.20.1",
+    "asyncpg==0.32.0",
+    "fastapi==0.165.1",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "python-dotenv==1.2.4",
+    "sqlalchemy[asyncio]==2.1.10",
+    "uvicorn[standard]==0.55.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "httpx==0.28.1",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "ruff==0.17.6",
+]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["syloria"]
+
+[tool.ruff.format]
+quote-style = "double"

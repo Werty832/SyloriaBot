@@ -1,0 +1,44 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-syloria}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-syloria}
+      POSTGRES_DB: ${POSTGRES_DB:-syloria}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    restart: unless-stopped
+
+  app:
+    build: .
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      APP_NAME: ${APP_NAME:-Syloria}
+      APP_HOST: 0.0.0.0
+      APP_PORT: ${APP_PORT:-8000}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      BOT_TOKEN: ${BOT_TOKEN:-}
+      BOT_MODE: ${BOT_MODE:-disabled}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-syloria}:${POSTGRES_PASSWORD:-syloria}@postgres:5432/${POSTGRES_DB:-syloria}
+      STORAGE_PATH: /app/var/storage
+      TIMEZONE: ${TIMEZONE:-UTC}
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      - ./var/storage:/app/var/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
